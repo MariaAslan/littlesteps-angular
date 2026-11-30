@@ -1,0 +1,76 @@
+<main class="dashboard">
+  @if (loading) {
+    <p role="status">Loading your dashboard…</p>
+  } @else if (error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (user) {
+    <h1>Welcome, {{ user.fullName }}!</h1>
+    <p>Your LittleSteps family dashboard.</p>
+
+    <section aria-labelledby="children-heading">
+      <h2 id="children-heading">Children</h2>
+
+      <p><a routerLink="/add-child">+ Add Child</a></p>
+
+      @if (deleteError) {
+        <p role="alert">{{ deleteError }}</p>
+      }
+
+      @for (child of children; track child.childID) {
+        <article class="child-card">
+          <h3>{{ child.childName }}</h3>
+
+          @if (child.birthDate) {
+            <p>
+              Birth Date:
+              {{ child.birthDate | date:'MMM d, yyyy' }}
+            </p>
+          }
+
+          <button
+            type="button"
+            (click)="deleteChild(child)"
+            [disabled]="deletingChildID !== null"
+          >
+            {{
+              deletingChildID === child.childID
+                ? 'Deleting…'
+                : 'Delete'
+            }}
+          </button>
+        </article>
+      } @empty {
+        <p>No children added yet.</p>
+      }
+    </section>
+
+    <section aria-labelledby="activities-heading">
+      <h2 id="activities-heading">Family Activities</h2>
+
+      @for (activity of activities; track activity.activityID) {
+        <article class="activity-card">
+          <h3>{{ activity.activityName }}</h3>
+
+          <p>Child: {{ activity.childName }}</p>
+
+          <p>
+            Date:
+            {{ activity.activityDate | date:'MMM d, yyyy' }}
+          </p>
+
+          @if (activity.activityTime) {
+            <p>Time: {{ activity.activityTime }}</p>
+          }
+
+          @if (activity.notes) {
+            <p class="activity-notes">{{ activity.notes }}</p>
+          }
+        </article>
+      } @empty {
+        <p>No activities added yet.</p>
+      }
+    </section>
+  }
+
+  <p><a routerLink="/">Back to Home</a></p>
+</main>

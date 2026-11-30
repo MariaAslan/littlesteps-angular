@@ -1,0 +1,40 @@
+<main class="add-child-page">
+  <h1>Add Child</h1>
+  <p>Add a child to your family dashboard.</p>
+
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  <form #childForm="ngForm" (ngSubmit)="save(childForm)">
+    <p>
+      <label for="childName">Child’s Name</label><br>
+      <input
+        type="text"
+        id="childName"
+        name="childName"
+        [(ngModel)]="childName"
+        required
+      >
+    </p>
+
+    <p>
+      <label for="birthDate">Birth Date (optional)</label><br>
+      <input
+        type="date"
+        id="birthDate"
+        name="birthDate"
+        [(ngModel)]="birthDate"
+      >
+    </p>
+
+    <button
+      type="submit"
+      [disabled]="childForm.invalid || saving"
+    >
+      {{ saving ? 'Saving…' : 'Add Child' }}
+    </button>
+
+    <a routerLink="/dashboard">Cancel</a>
+  </form>
+</main>

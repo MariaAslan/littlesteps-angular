@@ -1,0 +1,6 @@
+{
+  "/LittleSteps/api/**": {
+    "target": "http://localhost",
+    "changeOrigin": true
+  }
+}
