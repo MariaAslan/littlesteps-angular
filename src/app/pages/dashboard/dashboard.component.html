@@ -46,7 +46,9 @@
 
     <section aria-labelledby="activities-heading">
       <h2 id="activities-heading">Family Activities</h2>
-
+<p>
+  <a routerLink="/add-activity">+ Add Activity</a>
+</p>
       @for (activity of activities; track activity.activityID) {
         <article class="activity-card">
           <h3>{{ activity.activityName }}</h3>
