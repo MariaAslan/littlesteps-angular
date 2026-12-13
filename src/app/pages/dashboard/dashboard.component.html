@@ -30,7 +30,10 @@
           <button
             type="button"
             (click)="deleteChild(child)"
-            [disabled]="deletingChildID !== null"
+            [disabled]="
+              deletingChildID !== null ||
+              deletingActivityID !== null
+            "
           >
             {{
               deletingChildID === child.childID
@@ -46,9 +49,15 @@
 
     <section aria-labelledby="activities-heading">
       <h2 id="activities-heading">Family Activities</h2>
-<p>
-  <a routerLink="/add-activity">+ Add Activity</a>
-</p>
+
+      <p>
+        <a routerLink="/add-activity">+ Add Activity</a>
+      </p>
+
+      @if (activityDeleteError) {
+        <p role="alert">{{ activityDeleteError }}</p>
+      }
+
       @for (activity of activities; track activity.activityID) {
         <article class="activity-card">
           <h3>{{ activity.activityName }}</h3>
@@ -67,6 +76,22 @@
           @if (activity.notes) {
             <p class="activity-notes">{{ activity.notes }}</p>
           }
+
+          <button
+            type="button"
+            (click)="deleteActivity(activity)"
+            [disabled]="
+              deletingActivityID !== null ||
+              deletingChildID !== null
+            "
+            [attr.aria-label]="'Delete activity: ' + activity.activityName"
+          >
+            {{
+              deletingActivityID === activity.activityID
+                ? 'Deleting…'
+                : 'Delete'
+            }}
+          </button>
         </article>
       } @empty {
         <p>No activities added yet.</p>

@@ -36,7 +36,6 @@ export class ActivityService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = '/LittleSteps/api';
 
-  // Load activities belonging to the authenticated user's children.
   getActivities(): Observable<ActivitiesResponse> {
     return this.http.get<ActivitiesResponse>(
       `${this.apiUrl}/activities.php`,
@@ -44,13 +43,21 @@ export class ActivityService {
     );
   }
 
-  // Save an activity using the authenticated PHP session.
   addActivity(
     payload: AddActivityPayload
   ): Observable<AddActivityResponse> {
     return this.http.post<AddActivityResponse>(
       `${this.apiUrl}/add_activity.php`,
       payload,
+      { withCredentials: true }
+    );
+  }
+
+  // PHP verifies ownership before deleting the activity.
+  deleteActivity(activityID: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/delete_activity.php`,
+      { activityID },
       { withCredentials: true }
     );
   }
