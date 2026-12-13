@@ -1,0 +1,85 @@
+<main class="add-activity">
+  <h1>Add Activity</h1>
+  <p>Plan an activity for one of your children.</p>
+
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  @if (loading) {
+    <p role="status">Loading your children…</p>
+  } @else if (children.length === 0) {
+    @if (!error) {
+      <p>Please add a child before adding an activity.</p>
+      <a routerLink="/add-child">Add Child</a>
+    }
+  } @else {
+    <form #activityForm="ngForm" (ngSubmit)="onSubmit(activityForm)">
+      <fieldset [disabled]="saving">
+        <legend>Activity details</legend>
+
+        <label for="childID">Child</label>
+        <select
+          id="childID"
+          name="childID"
+          [(ngModel)]="childID"
+          required
+        >
+          <option [ngValue]="null">Select a child</option>
+
+          @for (child of children; track child.childID) {
+            <option [ngValue]="child.childID">
+              {{ child.childName }}
+            </option>
+          }
+        </select>
+
+        <label for="activityName">Activity name</label>
+        <input
+          id="activityName"
+          name="activityName"
+          type="text"
+          [(ngModel)]="activityName"
+          required
+          placeholder="For example: Swimming lesson"
+        />
+
+        <label for="activityDate">Date</label>
+        <input
+          id="activityDate"
+          name="activityDate"
+          type="date"
+          [(ngModel)]="activityDate"
+          required
+        />
+
+        <label for="activityTime">Time</label>
+        <input
+          id="activityTime"
+          name="activityTime"
+          type="time"
+          [(ngModel)]="activityTime"
+          required
+        />
+
+        <label for="notes">Notes (optional)</label>
+        <textarea
+          id="notes"
+          name="notes"
+          [(ngModel)]="notes"
+          rows="4"
+          placeholder="Add any useful details"
+        ></textarea>
+
+        <button
+          type="submit"
+          [disabled]="activityForm.invalid || saving"
+        >
+          {{ saving ? 'Saving…' : 'Add Activity' }}
+        </button>
+      </fieldset>
+    </form>
+  }
+
+  <p><a routerLink="/dashboard">Back to Dashboard</a></p>
+</main>

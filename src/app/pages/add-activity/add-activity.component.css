@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  padding: 32px 16px;
+}
+
+.add-activity {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #243c34;
+}
+
+h1 {
+  margin-bottom: 8px;
+}
+
+.add-activity > p {
+  line-height: 1.6;
+}
+
+form {
+  margin-top: 24px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dce7df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(36 60 52 / 6%);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid #bdcec4;
+  border-radius: 8px;
+  background: #fff;
+  color: #243c34;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid #b9e2cd;
+  outline-offset: 2px;
+  border-color: #287354;
+}
+
+button {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #287354;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #1d5940;
+}
+
+button:disabled {
+  background: #dce5df;
+  color: #526259;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #287354;
+  outline-offset: 3px;
+}
+
+a {
+  color: #216446;
+}
+
+[role='alert'] {
+  padding: 12px;
+  border-left: 4px solid #aa3030;
+  border-radius: 4px;
+  background: #fff0f0;
+  color: #842626;
+}
+
+@media (max-width: 480px) {
+  form {
+    padding: 20px;
+  }
+}
