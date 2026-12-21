@@ -1,103 +1,600 @@
-<main class="dashboard">
-  @if (loading) {
-    <p role="status">Loading your dashboard…</p>
-  } @else if (error) {
-    <p role="alert">{{ error }}</p>
-  } @else if (user) {
-    <h1>Welcome, {{ user.fullName }}!</h1>
-    <p>Your LittleSteps family dashboard.</p>
+<main class="planner">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">LITTLESTEPS · FAMILY PLANNER</p>
 
-    <section aria-labelledby="children-heading">
-      <h2 id="children-heading">Children</h2>
+      <h1>
+        {{
+          user
+            ? 'Welcome, ' + user.fullName + '!'
+            : 'Your family planner'
+        }}
+      </h1>
 
-      <p><a routerLink="/add-child">+ Add Child</a></p>
+      <p>A little less remembering. A little more family time.</p>
+    </div>
 
-      @if (deleteError) {
-        <p role="alert">{{ deleteError }}</p>
-      }
+    <div class="actions">
+      <a class="button primary" routerLink="/add-activity">
+        + Add Activity
+      </a>
 
-      @for (child of children; track child.childID) {
-        <article class="child-card">
-          <h3>{{ child.childName }}</h3>
+      <a class="button" routerLink="/add-child">
+        + Add Child
+      </a>
 
-          @if (child.birthDate) {
-            <p>
-              Birth Date:
-              {{ child.birthDate | date:'MMM d, yyyy' }}
-            </p>
-          }
+      <button
+        type="button"
+        (click)="refresh()"
+        [disabled]="locked"
+      >
+        Refresh
+      </button>
+    </div>
+  </header>
 
-          <button
-            type="button"
-            (click)="deleteChild(child)"
-            [disabled]="
-              deletingChildID !== null ||
-              deletingActivityID !== null
-            "
-          >
-            {{
-              deletingChildID === child.childID
-                ? 'Deleting…'
-                : 'Delete'
-            }}
-          </button>
-        </article>
-      } @empty {
-        <p>No children added yet.</p>
-      }
-    </section>
-
-    <section aria-labelledby="activities-heading">
-      <h2 id="activities-heading">Family Activities</h2>
-
-      <p>
-        <a routerLink="/add-activity">+ Add Activity</a>
-      </p>
-
-      @if (activityDeleteError) {
-        <p role="alert">{{ activityDeleteError }}</p>
-      }
-
-      @for (activity of activities; track activity.activityID) {
-        <article class="activity-card">
-          <h3>{{ activity.activityName }}</h3>
-
-          <p>Child: {{ activity.childName }}</p>
-
-          <p>
-            Date:
-            {{ activity.activityDate | date:'MMM d, yyyy' }}
-          </p>
-
-          @if (activity.activityTime) {
-            <p>Time: {{ activity.activityTime }}</p>
-          }
-
-          @if (activity.notes) {
-            <p class="activity-notes">{{ activity.notes }}</p>
-          }
-
-          <button
-            type="button"
-            (click)="deleteActivity(activity)"
-            [disabled]="
-              deletingActivityID !== null ||
-              deletingChildID !== null
-            "
-            [attr.aria-label]="'Delete activity: ' + activity.activityName"
-          >
-            {{
-              deletingActivityID === activity.activityID
-                ? 'Deleting…'
-                : 'Delete'
-            }}
-          </button>
-        </article>
-      } @empty {
-        <p>No activities added yet.</p>
-      }
-    </section>
+  @if (error) {
+    <p class="alert" role="alert">{{ error }}</p>
   }
 
-  <p><a routerLink="/">Back to Home</a></p>
+  @if (success) {
+    <p class="notice" role="status">{{ success }}</p>
+  }
+
+  @if (busy) {
+    <p role="status">Saving your changes…</p>
+  }
+
+  @if (loading) {
+    <p role="status">Loading your planner…</p>
+  }
+
+  @if (user) {
+    <section class="stats" aria-label="Family summary">
+      <article>
+        <span>Children</span>
+        <strong>{{ children.length }}</strong>
+      </article>
+
+      <article>
+        <span>Activities today (Toronto)</span>
+        <strong>{{ todayCount }}</strong>
+      </article>
+
+      <article>
+        <span>Pending reminders</span>
+        <strong>{{ pendingCount }}</strong>
+      </article>
+
+      <article>
+        <span>Reminders due</span>
+        <strong>{{ dueCount }}</strong>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="children-title">
+      <div class="section-heading">
+        <h2 id="children-title">Your children</h2>
+        <span>{{ children.length }} in your account</span>
+      </div>
+
+      <div class="children">
+        @for (child of children; track child.childID) {
+          <article class="child">
+            <div>
+              <h3>{{ child.childName }}</h3>
+
+              @if (child.birthDate) {
+                <p>
+                  Born {{ child.birthDate | date:'MMM d, yyyy' }}
+                </p>
+              }
+            </div>
+
+            <button
+              class="danger"
+              type="button"
+              (click)="deleteChild(child)"
+              [disabled]="locked"
+              [attr.aria-label]="'Delete child: ' + child.childName"
+            >
+              Delete
+            </button>
+          </article>
+        } @empty {
+          <p>Add a child to start planning activities.</p>
+        }
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Planner views">
+      <button
+        type="button"
+        (click)="tab = 'activities'"
+        [class.active]="tab === 'activities'"
+        [attr.aria-pressed]="tab === 'activities'"
+      >
+        Activities
+      </button>
+
+      <button
+        type="button"
+        (click)="tab = 'calendar'"
+        [class.active]="tab === 'calendar'"
+        [attr.aria-pressed]="tab === 'calendar'"
+      >
+        Calendar
+      </button>
+
+      <button
+        type="button"
+        (click)="tab = 'reminders'"
+        [class.active]="tab === 'reminders'"
+        [attr.aria-pressed]="tab === 'reminders'"
+      >
+        Reminders ({{ pendingCount }})
+      </button>
+    </nav>
+
+    <div class="filters">
+      <div>
+        <label for="child-filter">Filter by child</label>
+
+        <select id="child-filter" [(ngModel)]="childFilter">
+          <option [ngValue]="null">All children</option>
+
+          @for (child of children; track child.childID) {
+            <option [ngValue]="child.childID">
+              {{ child.childName }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (tab !== 'reminders') {
+        <div class="grow">
+          <label for="activity-search">Search activities</label>
+
+          <input
+            id="activity-search"
+            type="search"
+            [(ngModel)]="search"
+            placeholder="Activity, child or notes"
+          />
+        </div>
+      }
+
+      <button type="button" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+
+    <!-- Editing uses a copy of the selected activity. -->
+    @if (edit; as value) {
+      <section class="panel editor" aria-labelledby="edit-title">
+        <h2 id="edit-title">Edit activity</h2>
+
+        <p>
+          Editing the activity does not change existing reminder times.
+        </p>
+
+        <form
+          #editForm="ngForm"
+          (ngSubmit)="saveEdit(editForm)"
+        >
+          <fieldset [disabled]="locked">
+            <legend class="sr-only">Activity details</legend>
+
+            <div class="form-grid">
+              <div>
+                <label for="edit-name">Activity name</label>
+
+                <input
+                  id="edit-name"
+                  name="activityName"
+                  [(ngModel)]="value.activityName"
+                  required
+                  maxlength="150"
+                />
+              </div>
+
+              <div>
+                <label for="edit-child">Child</label>
+
+                <select
+                  id="edit-child"
+                  name="childID"
+                  [(ngModel)]="value.childID"
+                  required
+                >
+                  @for (child of children; track child.childID) {
+                    <option [ngValue]="child.childID">
+                      {{ child.childName }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label for="edit-date">Date</label>
+
+                <input
+                  id="edit-date"
+                  name="activityDate"
+                  type="date"
+                  [(ngModel)]="value.activityDate"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="edit-time">Time</label>
+
+                <input
+                  id="edit-time"
+                  name="activityTime"
+                  type="time"
+                  [(ngModel)]="value.activityTime"
+                  required
+                />
+              </div>
+            </div>
+
+            <label for="edit-notes">Notes (optional)</label>
+
+            <textarea
+              id="edit-notes"
+              name="notes"
+              rows="3"
+              [(ngModel)]="value.notes"
+            ></textarea>
+
+            <div class="actions">
+              <button
+                class="primary"
+                type="submit"
+                [disabled]="editForm.invalid || locked"
+              >
+                Save changes
+              </button>
+
+              <button
+                type="button"
+                (click)="edit = null"
+                [disabled]="locked"
+              >
+                Cancel editing
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    }
+
+    <!-- Activities list -->
+    @if (tab === 'activities') {
+      <section aria-labelledby="activities-title">
+        <div class="section-heading">
+          <h2 id="activities-title">Family activities</h2>
+          <span>{{ visibleActivities.length }} shown</span>
+        </div>
+
+        @if (selectedDay) {
+          <p class="notice">
+            Showing {{ selectedDay | date:'MMM d, yyyy' }}.
+
+            <button type="button" (click)="selectedDay = ''">
+              Show all dates
+            </button>
+          </p>
+        }
+
+        <div class="activity-grid">
+          @for (
+            activity of visibleActivities;
+            track activity.activityID
+          ) {
+            <article class="panel activity">
+              <p class="eyebrow">{{ activity.childName }}</p>
+
+              <h3>{{ activity.activityName }}</h3>
+
+              <p>
+                <time [attr.datetime]="activity.activityDate">
+                  {{ activity.activityDate | date:'EEE, MMM d, yyyy' }}
+                </time>
+                · {{ activity.activityTime?.slice(0, 5) }}
+              </p>
+
+              @if (activity.notes) {
+                <p class="notes">{{ activity.notes }}</p>
+              }
+
+              <div class="actions">
+                <button
+                  type="button"
+                  (click)="startEdit(activity)"
+                  [disabled]="locked"
+                  [attr.aria-label]="'Edit ' + activity.activityName"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  (click)="prepareReminder(activity)"
+                  [disabled]="locked"
+                >
+                  Add reminder
+                </button>
+
+                <button
+                  class="danger"
+                  type="button"
+                  (click)="deleteActivity(activity)"
+                  [disabled]="locked"
+                  [attr.aria-label]="'Delete ' + activity.activityName"
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="panel">
+              No matching activities. Clear filters or add an activity.
+            </p>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Monthly calendar -->
+    @if (tab === 'calendar') {
+      <section class="panel" aria-labelledby="calendar-title">
+        <div class="section-heading">
+          <h2 id="calendar-title">
+            {{ month | date:'MMMM yyyy' }}
+          </h2>
+
+          <div class="actions">
+            <button
+              type="button"
+              (click)="moveMonth(-1)"
+              aria-label="Previous month"
+            >
+              ← Previous
+            </button>
+
+            <button type="button" (click)="currentMonth()">
+              This month
+            </button>
+
+            <button
+              type="button"
+              (click)="moveMonth(1)"
+              aria-label="Next month"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <p>
+          Select a day to view its activities.
+          Calendar entries use the activity’s saved date and time.
+        </p>
+
+        <div
+          class="table-scroll"
+          tabindex="0"
+          aria-label="Monthly calendar; scroll horizontally on small screens"
+        >
+          <table class="calendar">
+            <caption class="sr-only">
+              Family activities for {{ month | date:'MMMM yyyy' }}
+            </caption>
+
+            <thead>
+              <tr>
+                @for (weekday of weekdays; track weekday) {
+                  <th scope="col">{{ weekday }}</th>
+                }
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (week of weeks; track $index) {
+                <tr>
+                  @for (day of week; track $index) {
+                    <td [class.today]="day === today">
+                      @if (day) {
+                        <button
+                          class="day"
+                          type="button"
+                          (click)="chooseDay(day)"
+                          [attr.aria-label]="'View activities on ' + day"
+                          [attr.aria-current]="day === today ? 'date' : null"
+                        >
+                          {{ day.slice(8) }}
+                        </button>
+
+                        @for (
+                          activity of eventsOn(day);
+                          track activity.activityID
+                        ) {
+                          <button
+                            class="calendar-event"
+                            type="button"
+                            (click)="startEdit(activity)"
+                            [disabled]="locked"
+                            [attr.aria-label]="
+                              'Edit ' + activity.activityName +
+                              ' for ' + activity.childName
+                            "
+                          >
+                            <strong>
+                              {{ activity.activityName }}
+                            </strong>
+
+                            <span>
+                              {{ activity.childName }}
+                              · {{ activity.activityTime?.slice(0, 5) }}
+                            </span>
+                          </button>
+                        }
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- Reminder creation and completion -->
+    @if (tab === 'reminders') {
+      <section class="panel" aria-labelledby="reminder-form-title">
+        <h2 id="reminder-form-title">Add a reminder</h2>
+
+        <p>
+          All reminder times use <strong>America/Toronto</strong>.
+          Reminders appear here while you use the app;
+          email and push notifications are not enabled.
+        </p>
+
+        <p>
+          Toronto time now: {{ nowToronto.replace('T', ' ') }}
+        </p>
+
+        @if (activities.length) {
+          <form
+            #reminderForm="ngForm"
+            (ngSubmit)="addReminder(reminderForm)"
+          >
+            <fieldset [disabled]="locked">
+              <legend class="sr-only">Reminder details</legend>
+
+              <div class="form-grid">
+                <div>
+                  <label for="reminder-activity">Activity</label>
+
+                  <select
+                    id="reminder-activity"
+                    name="reminderActivityID"
+                    [(ngModel)]="reminderActivityID"
+                    required
+                  >
+                    <option [ngValue]="null">
+                      Select an activity
+                    </option>
+
+                    @for (
+                      activity of activities;
+                      track activity.activityID
+                    ) {
+                      <option [ngValue]="activity.activityID">
+                        {{ activity.activityName }}
+                        — {{ activity.childName }}
+                        — {{ activity.activityDate }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <div>
+                  <label for="reminder-time">
+                    Reminder date and time (Toronto)
+                  </label>
+
+                  <input
+                    id="reminder-time"
+                    name="reminderDateTime"
+                    type="datetime-local"
+                    [(ngModel)]="reminderDateTime"
+                    [min]="nowToronto"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                class="primary"
+                type="submit"
+                [disabled]="reminderForm.invalid || locked"
+              >
+                Save reminder
+              </button>
+            </fieldset>
+          </form>
+        } @else {
+          <p>Add an activity before creating a reminder.</p>
+        }
+      </section>
+
+      <section class="section" aria-labelledby="reminders-title">
+        <div class="section-heading">
+          <h2 id="reminders-title">Your reminders</h2>
+
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              [(ngModel)]="showCompleted"
+            />
+            Show completed
+          </label>
+        </div>
+
+        @for (
+          reminder of visibleReminders;
+          track reminder.reminderID
+        ) {
+          <article
+            class="panel reminder"
+            [class.due]="isDue(reminder)"
+          >
+            <div>
+              <h3>{{ reminder.activityName }}</h3>
+
+              <p>
+                {{ reminder.childName }}
+                ·
+                {{
+                  reminder.reminderDateTime.slice(0, 10)
+                    | date:'MMM d, yyyy'
+                }}
+                · {{ reminder.reminderDateTime.slice(11, 16) }}
+                Toronto
+              </p>
+            </div>
+
+            <span class="badge">
+              {{
+                reminder.isCompleted
+                  ? 'Completed'
+                  : (isDue(reminder) ? 'Due' : 'Upcoming')
+              }}
+            </span>
+
+            @if (!reminder.isCompleted) {
+              <button
+                type="button"
+                (click)="completeReminder(reminder)"
+                [disabled]="locked"
+              >
+                Mark complete
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="panel">No reminders match this view.</p>
+        }
+      </section>
+    }
+  }
+
+  <footer>
+    <a routerLink="/">← Back to Home</a>
+  </footer>
 </main>
